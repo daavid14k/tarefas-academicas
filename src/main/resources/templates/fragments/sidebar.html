@@ -1,0 +1,75 @@
+<div th:fragment="sidebar(ativo)">
+    <style>
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: #1e293b;
+            color: #f8fafc;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .sidebar-brand {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar-section-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #64748b;
+            letter-spacing: 1px;
+            margin: 20px 0 10px 0;
+            display: block;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+        }
+        .nav-link:hover {
+            background: #334155;
+            color: #f8fafc;
+        }
+        .nav-link.active {
+            background: #0284c7;
+            color: #ffffff;
+            font-weight: 600;
+        }
+    </style>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-graduation-cap"></i> Gerenciador Acadêmico
+        </div>
+
+        <span class="sidebar-section-label">Principal</span>
+        <a th:href="@{/}" class="nav-link" th:classappend="${ativo == 'home'} ? 'active'">
+            <i class="fa-solid fa-house"></i> Início
+        </a>
+        <a th:href="@{/tarefas/lista}" class="nav-link" th:classappend="${ativo == 'lista'} ? 'active'">
+            <i class="fa-solid fa-list-check"></i> Minhas Tarefas
+        </a>
+        <a th:href="@{/tarefas/calendario}" class="nav-link" th:classappend="${ativo == 'calendario'} ? 'active'">
+            <i class="fa-solid fa-calendar-days"></i> Calendário
+        </a>
+
+        <span class="sidebar-section-label">Sistema</span>
+        <a th:href="@{/tarefas/configuracoes}" class="nav-link" th:classappend="${ativo == 'config'} ? 'active'">
+            <i class="fa-solid fa-gear"></i> Configurações
+        </a>
+    </aside>
+</div>

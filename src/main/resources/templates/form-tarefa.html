@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário de Tarefa — AcadTask</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --accent:       #6d28d9;
+            --accent-light: #ede9fe;
+            --accent-hover: #5b21b6;
+            --surface:      #ffffff;
+            --bg:           #f1f5f9;
+            --text-main:    #0f172a;
+            --text-muted:   #64748b;
+            --border:       #e2e8f0;
+            --radius:       10px;
+            --danger:       #d93025;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ── CONTAINER PRINCIPAL PARA DAR ESPAÇO À SIDEBAR ── */
+        .main-content {
+            margin-left: 260px; /* Alinhado com a sidebar */
+            flex: 1;
+            padding: 40px 20px;
+            transition: margin-left 0.3s;
+        }
+
+        .container { 
+            max-width: 580px; 
+            margin: 0 auto; 
+        }
+
+        header {
+            background: var(--accent);
+            color: white;
+            padding: 24px 28px;
+            border-radius: var(--radius) var(--radius) 0 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        header h1 { 
+            font-size: 20px; 
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        header p { 
+            font-size: 13px; 
+            opacity: 0.85; 
+            margin-top: 6px; 
+        }
+
+        .form-card {
+            background: var(--surface);
+            padding: 32px 28px;
+            border-radius: 0 0 var(--radius) var(--radius);
+            border: 1px solid var(--border);
+            border-top: none;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+        }
+
+        .campo { 
+            margin-bottom: 20px; 
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .obrigatorio { 
+            color: var(--danger); 
+            margin-left: 2px; 
+        }
+
+        input[type="text"],
+        input[type="date"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-size: 14px;
+            color: var(--text-main);
+            background-color: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.15);
+        }
+
+        textarea { 
+            height: 100px; 
+            resize: vertical; 
+        }
+
+        .instrucao-select {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            display: block;
+            line-height: 1.4;
+        }
+
+        .botoes {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .btn-salvar {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 11px 24px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-salvar:hover { 
+            background: var(--accent-hover); 
+        }
+
+        .btn-voltar {
+            color: #475569;
+            text-decoration: none;
+            padding: 11px 20px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 500;
+            background: #fff;
+            transition: background 0.2s, color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-voltar:hover { 
+            background: #f8fafc; 
+            color: var(--text-main);
+        }
+
+        /* ── RESPONSIVO ──────────────────────────── */
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0; 
+                padding: 20px 12px;
+            }
+            .botoes {
+                flex-direction: column-reverse;
+            }
+            .btn-salvar, .btn-voltar {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/sidebar :: sidebar('lista')}"></div>
+
+<div class="main-content">
+    <div class="container">
+
+        <header>
+            <h1><i class="fa-solid fa-pen-to-square"></i> <span th:text="${titulo}">Tarefa</span></h1>
+            <p>Preencha os campos abaixo para salvar a sua atividade académica</p>
+        </header>
+
+        <div class="form-card">
+            <form th:action="@{/tarefas/salvar}" th:object="${tarefa}" method="post">
+
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="campo">
+                    <label for="titulo">Título da Atividade <span class="obrigatorio">*</span></label>
+                    <input type="text" id="titulo" th:field="*{titulo}"
+                           placeholder="Ex: Entrega do Projeto de TDD" required maxlength="100" />
+                </div>
+
+                <div class="campo">
+                    <label for="disciplina">Disciplina Relacionada <span class="obrigatorio">*</span></label>
+                    <select id="disciplina" th:field="*{disciplina}" required>
+                        <option value="" disabled selected>Selecione uma disciplina...</option>
+                        <option th:each="d : ${disciplinas}"
+                                th:value="${d.id}"
+                                th:text="${d.nome}">Disciplina</option>
+                    </select>
+                    <small class="instrucao-select">
+                        <i class="fa-solid fa-circle-info"></i> Não encontrou a disciplina? Cadastre-a primeiro na tela de disciplinas.
+                    </small>
+                </div>
+
+                <div class="campo">
+                    <label for="descricao">Descrição / Observações</label>
+                    <textarea id="descricao" th:field="*{descricao}"
+                              placeholder="Adicione detalhes sobre o que precisa ser feito..." maxlength="500"></textarea>
+                </div>
+
+                <div class="campo">
+                    <label for="dataVencimento">Data de Vencimento <span class="obrigatorio">*</span></label>
+                    <input type="date" id="dataVencimento" th:field="*{dataVencimento}" required />
+                </div>
+
+                <div class="campo">
+                    <label for="status">Status Atual <span class="obrigatorio">*</span></label>
+                    <select id="status" th:field="*{status}">
+                        <option value="false">⏳ Pendente</option>
+                        <option value="true">🗹 Concluída</option>
+                    </select>
+                </div>
+
+                <div class="botoes">
+                    <a class="btn-voltar" th:href="@{/tarefas/lista}">
+                        <i class="fa-solid fa-arrow-left"></i> Voltar
+                    </a>
+                    <button type="submit" class="btn-salvar" style="margin-left: auto;">
+                        <i class="fa-solid fa-floppy-disk"></i> Salvar Tarefa
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>
