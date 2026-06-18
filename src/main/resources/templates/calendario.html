@@ -10,81 +10,364 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css">
 
     <style>
-        :root { --sidebar-bg: #0f172a; --accent: #6d28d9; --surface: #ffffff; --bg: #f1f5f9; --text-muted: #64748b; --border: #e2e8f0; --radius: 10px; }
+        :root {
+            --accent:       #6d28d9;
+            --accent-light: #ede9fe;
+            --accent-hover: #5b21b6;
+            --surface:      #ffffff;
+            --bg:           #f1f5f9;
+            --text:         #1e293b;
+            --text-muted:   #64748b;
+            --border:       #e2e8f0;
+            --radius:       10px;
+            --danger:       #ef4444;
+            --danger-light: #fee2e2;
+            --warn-light:   #fef3c7;
+            --ok-light:     #dcfce7;
+        }
+
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); display: flex; min-height: 100vh; }
-        
-        /* Layout Sidebar/Content */
-        .content { margin-left: 260px; padding: 24px 32px; flex: 1; min-height: 100vh; }
-        
-        /* Estilos mantidos conforme sua necessidade */
-        .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 18px 32px; display: flex; justify-content: space-between; align-items: center; }
-        .btn-view { padding: 7px 14px; font-weight: 600; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
-        .btn-view.active { background: var(--accent); color: #fff; }
-        
-        /* FullCalendar Customizado */
-        .fc-wrapper { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
-        .fc-event { border: none !important; border-radius: 5px !important; padding: 2px 6px !important; cursor: pointer !important; }
-        .ev-pendente { background: #fef3c7 !important; color: #92400e !important; }
-        .ev-concluida { background: #dcfce7 !important; color: #166534 !important; }
-        .ev-vencida { background: #fee2e2 !important; color: #991b1b !important; }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Layout */
+        .content {
+            margin-left: 260px;
+            flex: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Topbar */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 18px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .topbar h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+        .topbar p  { font-size: 0.82rem; color: var(--text-muted); margin-top: 3px; }
+
+        .page-body { padding: 24px 32px; flex: 1; }
+
+        /* View toggle */
+        .view-toggle { display: flex; gap: 6px; }
+        .btn-view {
+            padding: 7px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            cursor: pointer;
+            transition: all .15s;
+            color: var(--text-muted);
+        }
+        .btn-view.active             { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .btn-view:not(.active):hover { background: var(--accent-light); color: var(--accent); border-color: #c4b5fd; }
+
+        /* FullCalendar */
+        .fc-wrapper {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            min-height: 540px;
+        }
+        #calendar { min-height: 500px; }
+        .fc-event          { border: none !important; border-radius: 5px !important; padding: 3px 8px !important; cursor: pointer !important; font-weight: 500; font-size: 0.8rem !important; }
+        .fc-toolbar-title  { font-size: 1.05rem !important; font-weight: 700 !important; color: var(--text) !important; }
+        .fc-button-primary { background: var(--accent) !important; border-color: var(--accent) !important; border-radius: 7px !important; font-size: 0.82rem !important; }
+        .fc-button-primary:hover { background: var(--accent-hover) !important; border-color: var(--accent-hover) !important; }
+        .fc-day-today      { background: var(--accent-light) !important; }
+
+        /* Lista alternada */
+        .task-list-item {
+            background: var(--surface);
+            padding: 14px 20px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.18s, box-shadow 0.18s;
+        }
+        .task-list-item:hover { transform: translateX(5px); box-shadow: 0 2px 12px rgba(109,40,217,.08); }
+        .task-empty { text-align: center; padding: 32px; color: var(--text-muted); font-size: 0.9rem; }
+
+        /* Flash */
+        .flash {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 9px;
+            padding: 11px 18px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            animation: slideIn .25s ease;
+        }
+        .flash.success { background: var(--ok-light);     border: 1px solid #86efac; color: #15803d; }
+        .flash.error   { background: var(--danger-light); border: 1px solid #fca5a5; color: #b91c1c; }
+        @keyframes slideIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+
+        /* Frequência Diária */
+        .freq-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-top: 28px;
+            overflow: hidden;
+        }
+        .freq-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, #fff7f7 0%, var(--surface) 60%);
+        }
+        .freq-header-left { display: flex; align-items: center; gap: 14px; }
+        .freq-icon {
+            width: 42px; height: 42px;
+            border-radius: 10px;
+            background: var(--danger-light);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .freq-icon i    { color: var(--danger); font-size: 1.05rem; }
+        .freq-header h2 { font-size: 1rem; font-weight: 700; color: var(--text); margin: 0; }
+        .freq-header p  { font-size: 0.78rem; color: var(--text-muted); margin: 2px 0 0; }
+        .freq-summary-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 13px; border-radius: 20px;
+            font-size: 0.78rem; font-weight: 700;
+            background: var(--accent-light); color: var(--accent);
+            border: 1px solid #c4b5fd;
+        }
+        .freq-body { padding: 16px 24px; }
+        .freq-row {
+            display: flex;
+            align-items: center;
+            padding: 13px 16px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            margin-bottom: 10px;
+            background: #fafafa;
+            gap: 12px;
+            transition: background .15s, border-color .15s, box-shadow .15s;
+        }
+        .freq-row:last-child { margin-bottom: 0; }
+        .freq-row:hover      { background: #f5f3ff; border-color: #c4b5fd; box-shadow: 0 2px 10px rgba(109,40,217,.07); }
+        .freq-cor  { width: 4px; height: 40px; border-radius: 3px; flex-shrink: 0; }
+        .freq-nome { flex: 1; font-weight: 600; font-size: 0.92rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        .falta-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 5px 12px; border-radius: 20px;
+            font-size: 0.78rem; font-weight: 700;
+            white-space: nowrap; flex-shrink: 0;
+        }
+        .falta-badge.zero { background: var(--ok-light);     color: #15803d; border: 1px solid #86efac; }
+        .falta-badge.low  { background: var(--warn-light);   color: #92400e; border: 1px solid #fcd34d; }
+        .falta-badge.high { background: var(--danger-light); color: #b91c1c; border: 1px solid #fca5a5; }
+        .freq-form { flex-shrink: 0; display: flex; align-items: center; }
+        .btn-falta {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 15px; font-size: 0.82rem; font-weight: 600;
+            color: var(--danger); background: var(--danger-light);
+            border: 1px solid #fca5a5; border-radius: 8px;
+            cursor: pointer; transition: all .15s;
+            white-space: nowrap; font-family: inherit; line-height: 1;
+        }
+        .btn-falta:hover  { background: var(--danger); color: #fff; border-color: var(--danger); transform: scale(1.03); }
+        .btn-falta:active { transform: scale(0.97); }
+        .freq-empty { text-align: center; padding: 36px 16px; color: var(--text-muted); font-size: 0.88rem; }
+        .freq-empty i      { font-size: 2rem; display: block; margin-bottom: 10px; opacity: .35; }
+        .freq-empty strong { display: block; font-size: 0.95rem; color: var(--text); margin-bottom: 4px; }
 
         @media (max-width: 768px) {
-            .sidebar { display: none; }
-            .content { margin-left: 0; padding: 16px; }
+            .content   { margin-left: 0; }
+            .page-body { padding: 16px; }
+            .freq-row  { flex-wrap: wrap; }
+            .freq-nome { white-space: normal; }
         }
     </style>
 </head>
+
 <body>
 
     <div th:replace="~{fragments/sidebar :: sidebar('calendario')}"></div>
 
     <div class="content">
+
         <div class="topbar">
             <div>
-                <h1>Calendário de Prazos</h1>
+                <h1>
+                    <i class="fa-solid fa-calendar-days" style="color:var(--accent);margin-right:8px;"></i>
+                    Calendário de Prazos
+                </h1>
                 <p>Gerenciador Acadêmico</p>
             </div>
             <div class="view-toggle">
-                <button class="btn-view active" id="btn-cal" onclick="switchView('calendar')">Grade</button>
-                <button class="btn-view" id="btn-list" onclick="switchView('list')">Lista</button>
+                <button class="btn-view active" id="btn-cal" onclick="switchView('calendar')">
+                    <i class="fa-solid fa-table-cells-large me-1"></i>Grade
+                </button>
+                <button class="btn-view" id="btn-list" onclick="switchView('list')">
+                    <i class="fa-solid fa-list me-1"></i>Lista
+                </button>
             </div>
         </div>
 
-        <div id="calendar-view" class="mt-4">
-            <div class="fc-wrapper"><div id="calendar"></div></div>
+        <div class="page-body">
+
+            <div th:if="${mensagemFalta != null}"
+                 th:class="${#strings.contains(mensagemFalta,'Erro') ? 'flash error' : 'flash success'}">
+                <i th:class="${#strings.contains(mensagemFalta,'Erro') ? 'fa-solid fa-circle-xmark' : 'fa-solid fa-circle-check'}"></i>
+                <span th:text="${mensagemFalta}"></span>
+            </div>
+
+            <div id="calendar-view">
+                <div class="fc-wrapper">
+                    <div id="calendar"></div>
+                </div>
+            </div>
+
+            <div id="list-view" style="display:none;">
+
+                <div th:if="${#lists.isEmpty(disciplinas)}" class="task-empty">
+                    <i class="fa-solid fa-inbox" style="font-size:1.8rem;opacity:.3;display:block;margin-bottom:8px;"></i>
+                    Nenhuma tarefa pendente encontrada.
+                </div>
+
+                </div>
+
+            <div class="freq-section">
+
+                <div class="freq-header">
+                    <div class="freq-header-left">
+                        <div class="freq-icon">
+                            <i class="fa-solid fa-user-clock"></i>
+                        </div>
+                        <div>
+                            <h2>Frequência Diária</h2>
+                            <p>Registre suas faltas rapidamente por disciplina</p>
+                        </div>
+                    </div>
+                    <span class="freq-summary-pill"
+                          th:if="${disciplinas != null and !#lists.isEmpty(disciplinas)}">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <th:block th:text="${#lists.size(disciplinas)}">0</th:block disciplina(s)
+                    </span>
+                </div>
+
+                <div class="freq-body">
+
+                    <div th:if="${disciplinas == null or #lists.isEmpty(disciplinas)}" class="freq-empty">
+                        <i class="fa-solid fa-book-open"></i>
+                        <strong>Nenhuma disciplina cadastrada</strong>
+                        Adicione disciplinas para controlar sua frequência.
+                    </div>
+
+                    <div th:each="disciplina : ${disciplinas}" class="freq-row">
+
+                        <div class="freq-cor"
+                             th:style="'background-color:' + (${disciplina.cor != null ? disciplina.cor : '#6d28d9'})">
+                        </div>
+
+                        <span class="freq-nome" th:text="${disciplina.nome}">Nome</span>
+
+                        <span th:with="f=${disciplina.faltas != null ? disciplina.faltas : 0}"
+                              th:class="${f == 0 ? 'falta-badge zero' : (f <= 2 ? 'falta-badge low' : 'falta-badge high')}">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <th:block th:text="${disciplina.faltas != null ? disciplina.faltas : 0}">0</th:block>
+                            falta(s)
+                        </span>
+
+                        <form method="post"
+                              th:action="@{/tarefas/calendario/registrar-falta}"
+                              class="freq-form">
+                            <input type="hidden" name="disciplinaId" th:value="${disciplina.id}">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <button type="submit" class="btn-falta">
+                                <i class="fa-solid fa-plus"></i> +1 Falta
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
 
-        <div id="list-view" class="mt-4" style="display:none;">
-            <div th:each="tarefa : ${tarefas}" class="task-list-item" style="background:white; padding:15px; margin-bottom:10px; border-radius:8px; border:1px solid #e2e8f0;">
-                <span th:text="${tarefa.titulo}">Tarefa</span>
-            </div>
-        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
-    
-    <script th:inline="javascript">
-        const tarefasRaw = /*[[${tarefas}]]*/ [];
-        
-        document.addEventListener('DOMContentLoaded', function () {
-            const calendarEl = document.getElementById('calendar');
+
+   <script th:inline="javascript">
+    /*<![CDATA[*/
+    document.addEventListener('DOMContentLoaded', function () {
+        const calendarEl = document.getElementById('calendar');
+        try {
+            // 1. O Thymeleaf injeta o tarefasJson do seu TarefaController como uma string segura
+            const tarefasJsonRaw = /*[[${tarefasJson}]]*/ '[]';
+            console.log("DEBUG - JSON recebido do Java:", tarefasJsonRaw);
+
+            // 2. Converte a string JSON para o Array de objetos que o FullCalendar entende
+            const eventos = JSON.parse(tarefasJsonRaw || '[]');
+
+            if (!calendarEl) return;
+
+            // 3. Inicializa e renderiza o componente com os dados convertidos
             const calendar = new FullCalendar.Calendar(calendarEl, {
                 locale: 'pt-br',
+                height: 'auto',
                 initialView: 'dayGridMonth',
-                events: tarefasRaw.map(t => ({
-                    title: t.titulo,
-                    start: t.dataVencimento
-                }))
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,listMonth'
+                },
+                events: eventos
             });
+            
             calendar.render();
-        });
-
-        function switchView(view) {
-            document.getElementById('calendar-view').style.display = (view === 'calendar') ? 'block' : 'none';
-            document.getElementById('list-view').style.display = (view === 'list') ? 'block' : 'none';
+            console.log("Calendário renderizado com sucesso!");
+            
+        } catch (err) {
+            console.error("ERRO NO JAVASCRIPT DO CALENDÁRIO:", err);
+            if (calendarEl) {
+                calendarEl.innerHTML = '<div style="padding:20px; color:red; font-family:monospace;">Erro ao carregar o calendário. Verifique o console (F12).</div>';
+            }
         }
+    });
+
+    function switchView(view) {
+        const calView = document.getElementById('calendar-view');
+        const listView = document.getElementById('list-view');
+        if (calView) calView.style.display = (view === 'calendar') ? 'block' : 'none';
+        if (listView) listView.style.display = (view === 'list') ? 'block' : 'none';
+        
+        const btnCal = document.getElementById('btn-cal');
+        const btnList = document.getElementById('btn-list');
+        if (btnCal) btnCal.classList.toggle('active', view === 'calendar');
+        if (btnList) btnList.classList.toggle('active', view === 'list');
+    }
+    /*]]>*/
     </script>
 </body>
 </html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificações | Gerenciador Acadêmico</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            margin: 0;
+            background-color: #f1f5f9;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 40px;
+            flex: 1;
+            transition: margin-left 0.3s, padding 0.3s;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            color: #1e293b;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .content-card {
+            background: white;
+            padding: 26px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .notifications-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: start;
+            gap: 16px;
+            padding: 18px;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            border-left: 4px solid #cbd5e1;
+            transition: all 0.2s;
+        }
+
+        .notification-item.unread {
+            background-color: #f0fdf4;
+            border-left-color: #16a34a;
+        }
+
+        .notification-icon {
+            font-size: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .icon-unread { background: #dcfce7; color: #16a34a; }
+        .icon-read { background: #e2e8f0; color: #64748b; }
+
+        .notification-body {
+            flex: 1;
+        }
+
+        .notification-text {
+            font-size: 15px;
+            color: #334155;
+            line-height: 1.5;
+            margin-bottom: 6px;
+        }
+
+        .notification-text strong {
+            color: #1e293b;
+        }
+
+        .notification-time {
+            font-size: 12px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-link {
+            background: none;
+            border: none;
+            color: #0284c7;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+        }
+
+        .btn-link:hover {
+            color: #0369a1;
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            color: #cbd5e1;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            .page-header {
+                flex-direction: column;
+                align-items: start;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div th:replace="~{fragments/sidebar :: sidebar('notificacoes')}"></div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1><i class="fa-solid fa-bell" style="color: #0284c7;"></i> Central de Alertas</h1>
+            
+            <form th:if="${!#lists.isEmpty(notificacoes)}" th:action="@{/tarefas/notificacoes/ler-todas}" method="POST" style="margin: 0;">
+                <button type="submit" class="btn-link">
+                    <i class="fa-solid fa-check-double"></i> Marcar todas como lidas
+                </button>
+            </form>
+        </div>
+
+        <div class="content-card">
+            <div th:if="${#lists.isEmpty(notificacoes)}" class="empty-state">
+                <i class="fa-regular fa-bell-slash"></i>
+                <p>Tudo limpo por aqui! Você não possui nenhum alerta ou aviso de frequência no momento.</p>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(notificacoes)}" class="notifications-list">
+                <div th:each="notif : ${notificacoes}"
+                     class="notification-item"
+                     th:classappend="${!notif.lida} ? 'unread' : ''">
+                     
+                    <div class="notification-icon" th:classappend="${!notif.lida} ? 'icon-unread' : 'icon-read'">
+                        <i th:class="${!notif.lida} ? 'fa-solid fa-envelope' : 'fa-solid fa-envelope-open'"></i>
+                    </div>
+                    
+                    <div class="notification-body">
+                        <p class="notification-text">
+                            <span th:text="${notif.mensagem}">Mensagem padrão da notificação.</span>
+                        </p>
+                        <div class="notification-time">
+                            <i class="fa-regular fa-clock"></i>
+                            <span th:text="${#temporals.format(notif.dataHora, 'dd/MM/yyyy HH:mm')}">16/06/2026 19:30</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
