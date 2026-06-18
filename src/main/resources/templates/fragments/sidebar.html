@@ -68,8 +68,12 @@
         </a>
 
         <span class="sidebar-section-label">Sistema</span>
-        <a th:href="@{/tarefas/configuracoes}" class="nav-link" th:classappend="${ativo == 'config'} ? 'active'">
-            <i class="fa-solid fa-gear"></i> Configurações
+        <a th:href="@{/disciplinas}" class="nav-link" th:classappend="${ativo == 'disciplinas'} ? 'active'">
+            <i class="fa-solid fa-book"></i> Disciplinas
+        </a>
+        
+        <a th:href="@{/notificacoes}" class="nav-link" th:classappend="${ativo == 'notificacoes'} ? 'active'">
+            <i class="fa-solid fa-bell"></i> Notificações
         </a>
     </aside>
 </div>

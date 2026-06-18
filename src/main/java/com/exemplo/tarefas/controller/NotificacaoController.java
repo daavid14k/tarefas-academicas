@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import java.util.List;
 
 @Controller
-@RequestMapping("/tarefas")
+@RequestMapping("/notificacoes") // 🟢 AJUSTADO: Removido o "/tarefas" para alinhar com a Sidebar
 public class NotificacaoController {
 
     private final NotificacaoService notificacaoService;
@@ -20,16 +20,17 @@ public class NotificacaoController {
         this.notificacaoService = notificacaoService;
     }
 
-    @GetMapping("/notificacoes")
+    @GetMapping // 🟢 AJUSTADO: Responde direto no endereço "/notificacoes"
     public String verNotificacoes(Model model) {
         List<Notificacao> lista = notificacaoService.listarTodas();
         model.addAttribute("notificacoes", lista);
+        model.addAttribute("ativo", "notificacoes"); // 🟢 ADICIONADO: Mantém o item aceso na sidebar
         return "notificacoes"; 
     }
 
-    @PostMapping("/notificacoes/ler-todas")
+    @PostMapping("/ler-todas") // 🟢 AJUSTADO: Rota simplificada
     public String marcarTodasComoLidas() {
         notificacaoService.marcarTodasComoLidas();
-        return "redirect:/tarefas/notificacoes";
+        return "redirect:/notificacoes"; // 🟢 AJUSTADO: Redirecionamento corrigido
     }
 }

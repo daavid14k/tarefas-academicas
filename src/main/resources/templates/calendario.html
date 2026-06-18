@@ -262,17 +262,12 @@
                         </div>
                         <div>
                             <h2>Frequência Diária</h2>
-                            <p>Registre suas faltas rapidamente por disciplina</p>
-                        </div>
-                    </div>
-                    <span class="freq-summary-pill"
+ <span class="freq-summary-pill"
                           th:if="${disciplinas != null and !#lists.isEmpty(disciplinas)}">
                         <i class="fa-solid fa-graduation-cap"></i>
-                        <th:block th:text="${#lists.size(disciplinas)}">0</th:block disciplina(s)
+                        <th:block th:text="${#lists.size(disciplinas)}">0</th:block> 
+                        disciplina(s)
                     </span>
-                </div>
-
-                <div class="freq-body">
 
                     <div th:if="${disciplinas == null or #lists.isEmpty(disciplinas)}" class="freq-empty">
                         <i class="fa-solid fa-book-open"></i>
@@ -323,18 +318,15 @@
     document.addEventListener('DOMContentLoaded', function () {
         const calendarEl = document.getElementById('calendar');
         try {
-            // 1. O Thymeleaf injeta o tarefasJson do seu TarefaController como uma string segura
+            // 1. O Thymeleaf injeta o tarefasJson do seu TarefaController
             const tarefasJsonRaw = /*[[${tarefasJson}]]*/ '[]';
-            console.log("DEBUG - JSON recebido do Java:", tarefasJsonRaw);
-
-            // 2. Converte a string JSON para o Array de objetos que o FullCalendar entende
             const eventos = JSON.parse(tarefasJsonRaw || '[]');
 
             if (!calendarEl) return;
 
-            // 3. Inicializa e renderiza o componente com os dados convertidos
+            // 2. Inicializa o calendário com tradução completa
             const calendar = new FullCalendar.Calendar(calendarEl, {
-                locale: 'pt-br',
+                locale: 'pt-br', // Tradução das datas
                 height: 'auto',
                 initialView: 'dayGridMonth',
                 headerToolbar: {
@@ -342,32 +334,40 @@
                     center: 'title',
                     right: 'dayGridMonth,listMonth'
                 },
+                // Tradução explícita dos botões
+                buttonText: {
+                    today: 'Hoje',
+                    month: 'Mês',
+                    list: 'Lista'
+                },
                 events: eventos
             });
             
             calendar.render();
-            console.log("Calendário renderizado com sucesso!");
             
         } catch (err) {
             console.error("ERRO NO JAVASCRIPT DO CALENDÁRIO:", err);
             if (calendarEl) {
-                calendarEl.innerHTML = '<div style="padding:20px; color:red; font-family:monospace;">Erro ao carregar o calendário. Verifique o console (F12).</div>';
+                calendarEl.innerHTML = '<div style="padding:20px; color:red; font-family:monospace;">Erro ao carregar o calendário.</div>';
             }
         }
     });
 
+    // Função de alternância de visualização
     function switchView(view) {
         const calView = document.getElementById('calendar-view');
         const listView = document.getElementById('list-view');
+        
         if (calView) calView.style.display = (view === 'calendar') ? 'block' : 'none';
         if (listView) listView.style.display = (view === 'list') ? 'block' : 'none';
         
         const btnCal = document.getElementById('btn-cal');
         const btnList = document.getElementById('btn-list');
+        
         if (btnCal) btnCal.classList.toggle('active', view === 'calendar');
         if (btnList) btnList.classList.toggle('active', view === 'list');
     }
     /*]]>*/
-    </script>
+</script>
 </body>
 </html>

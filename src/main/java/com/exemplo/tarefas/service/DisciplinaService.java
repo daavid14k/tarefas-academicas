@@ -48,9 +48,9 @@ public class DisciplinaService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Disciplina não encontrada com id: " + disciplinaId));
 
-        // FIX 2: nunca deixa faltas ir abaixo de zero
-        // (defensivo para chamadas concorrentes ou dados legados com null)
-        int faltasAtuais = (disciplina.getFaltas() != null) ? disciplina.getFaltas() : 0;
+        // FIX 2: Como getFaltas() agora retorna um int primitivo, ele nunca será null.
+        // A validação foi simplificada para pegar o valor numérico direto de forma segura.
+        int faltasAtuais = disciplina.getFaltas();
         disciplina.setFaltas(faltasAtuais + 1);
 
         return disciplinaRepository.save(disciplina);
