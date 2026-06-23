@@ -32,7 +32,10 @@
         .content-card { background: white; padding: 26px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
         .content-card h2 { font-size: 18px; color: #1e293b; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
         
-        .styled-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+        /* Proteção para a tabela não quebrar o layout */
+        .table-responsive { width: 100%; overflow-x: auto; }
+        
+        .styled-table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 400px; }
         .styled-table th { background-color: #f8fafc; color: #64748b; text-align: left; padding: 12px; border-bottom: 2px solid #e2e8f0; }
         .styled-table td { padding: 12px; border-bottom: 1px solid #e2e8f0; color: #334155; }
 
@@ -43,6 +46,21 @@
         .btn { padding: 11px; border-radius: 8px; border: none; width: 100%; cursor: pointer; font-weight: 600; text-align: center; }
         .btn-primary { background-color: #0284c7; color: white; }
         .btn-action-delete { color: #ef4444; background: none; border: 1px solid #fee2e2; padding: 6px 10px; border-radius: 6px; }
+
+        /* --- RESPONSIVIDADE PARA CELULAR --- */
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0; /* Remove a margem do menu lateral */
+                padding: 15px;
+                padding-top: 50px; /* Afasta do topo (Notch/Bateria) */
+                padding-bottom: 90px; /* Deixa espaço vazio no fundo para a barra de navegação */
+            }
+            .management-section {
+                grid-template-columns: 1fr; /* Coloca os quadros um debaixo do outro */
+                gap: 20px;
+            }
+            .welcome-box h1 { font-size: 22px; }
+        }
     </style>
 </head>
 <body>
@@ -72,24 +90,27 @@
             
             <div class="content-card">
                 <h2><i class="fa-solid fa-graduation-cap" style="color: #0284c7;"></i> Minhas Disciplinas</h2>
-                <table class="styled-table">
-                    <thead>
-                        <tr>
-                            <th>Nome</th>
-                            <th style="text-align: center;">Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="disc : ${disciplinas}">
-                            <td th:text="${disc.nome}"></td>
-                            <td style="text-align: center;">
-                                <a th:href="@{/disciplinas/excluir/{id}(id=${disc.id})}" class="btn-action-delete">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                
+                <div class="table-responsive">
+                    <table class="styled-table">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th style="text-align: center;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="disc : ${disciplinas}">
+                                <td th:text="${disc.nome}"></td>
+                                <td style="text-align: center;">
+                                    <a th:href="@{/disciplinas/excluir/{id}(id=${disc.id})}" class="btn-action-delete">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <div class="content-card">

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerenciador de Tarefas Acadêmicas</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -36,7 +37,7 @@
 
         /* ── MAIN CONFIGURAÇÃO DO LAYOUT COM A SIDEBAR ── */
         .main {
-            margin-left: 260px; /* Ajustado para 260px para alinhar com o fragmento */
+            margin-left: 260px; 
             flex: 1;
             display: flex;
             flex-direction: column;
@@ -188,6 +189,12 @@
             color: var(--text-secondary);
         }
 
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -306,12 +313,34 @@
         .empty-state h3 { font-size: 15px; font-weight: 600; color: #64748b; margin-bottom: 6px; }
         .empty-state p { font-size: 13.5px; }
 
-        /* ── RESPONSIVO ──────────────────────────── */
+        /* ── RESPONSIVO AJUSTADO PELA REGRA DE OURO ── */
         @media (max-width: 768px) {
-            .sidebar { display: none; }
-            .main { margin-left: 0; }
-            .page-content { padding: 20px 16px; }
-            .topbar { padding: 14px 16px; }
+            .main { 
+                margin-left: 0 !important; 
+            }
+            .topbar { 
+                padding: 40px 16px 16px 16px !important; 
+                position: relative !important;
+            }
+            .topbar-left p { display: none; } 
+            
+            .page-content { 
+                padding: 16px 12px !important; 
+                padding-bottom: 110px !important; 
+            }
+            .kpi-grid {
+                grid-template-columns: 1fr 1fr !important; 
+                gap: 10px !important;
+            }
+            .kpi-card {
+                padding: 12px 14px !important;
+            }
+            .kpi-value {
+                font-size: 26px !important;
+            }
+            table {
+                min-width: 700px; 
+            }
         }
     </style>
 </head>
@@ -327,7 +356,7 @@
             <p>Gerencie suas atividades acadêmicas</p>
         </div>
         <a class="btn-novo" th:href="@{/tarefas/nova}">
-            + Nova Tarefa
+            + Nova Atividade
         </a>
     </header>
 
@@ -354,49 +383,51 @@
                 <span th:text="|${pendentes + concluidas} tarefas no total|">0 tarefas no total</span>
             </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Título</th>
-                        <th>Disciplina</th>
-                        <th>Descrição</th>
-                        <th>Vencimento</th>
-                        <th>Status</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="tarefa : ${tarefas}">
-                        <td style="color:#94a3b8; font-size:12px;" th:text="${tarefa.id}"></td>
-                        <td class="title-cell" th:text="${tarefa.titulo}"></td>
-                        <td class="disc-cell" th:text="${tarefa.disciplina?.nome}"></td>
-                        <td class="desc-cell" th:text="${tarefa.descricao != null ? tarefa.descricao : '—'}"></td>
-                        <td class="date-cell" th:text="${#temporals.format(tarefa.dataVencimento, 'dd/MM/yyyy')}"></td>
-                        <td>
-                            <span th:if="${tarefa.status}" class="badge badge-concluida">✔ Concluída</span>
-                            <span th:unless="${tarefa.status}" class="badge badge-pendente">⏳ Pendente</span>
-                        </td>
-                        <td>
-                            <div class="acoes">
-                                <a class="btn-status" th:href="@{/tarefas/alterar-status/{id}(id=${tarefa.id})}" title="Alterar status">🔄</a>
-                                <a class="btn-editar" th:href="@{/tarefas/editar/{id}(id=${tarefa.id})}">✏ Editar</a>
-                                <a class="btn-excluir" th:href="@{/tarefas/excluir/{id}(id=${tarefa.id})}" onclick="return confirm('Tem certeza que deseja excluir esta tarefa?')">🗑 Excluir</a>
-                            </div>
-                        </td>
-                    </tr>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Título</th>
+                            <th>Disciplina</th>
+                            <th>Descrição</th>
+                            <th>Vencimento</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="tarefa : ${tarefas}">
+                            <td style="color:#94a3b8; font-size:12px;" th:text="${tarefa.id}"></td>
+                            <td class="title-cell" th:text="${tarefa.titulo}"></td>
+                            <td class="disc-cell" th:text="${tarefa.disciplina?.nome}"></td>
+                            <td class="desc-cell" th:text="${tarefa.descricao != null ? tarefa.descricao : '—'}"></td>
+                            <td class="date-cell" th:text="${#temporals.format(tarefa.dataVencimento, 'dd/MM/yyyy')}"></td>
+                            <td>
+                                <span th:if="${tarefa.status}" class="badge badge-concluida">✔ Concluída</span>
+                                <span th:unless="${tarefa.status}" class="badge badge-pendente">⏳ Pendente</span>
+                            </td>
+                            <td>
+                                <div class="acoes">
+                                    <a class="btn-status" th:href="@{/tarefas/alterar-status/{id}(id=${tarefa.id})}" title="Alterar status">🔄</a>
+                                    <a class="btn-editar" th:href="@{/tarefas/editar/{id}(id=${tarefa.id})}">✏ Editar</a>
+                                    <a class="btn-excluir" th:href="@{/tarefas/excluir/{id}(id=${tarefa.id})}" onclick="return confirm('Tem certeza que deseja excluir esta tarefa?')">🗑 Excluir</a>
+                                </div>
+                            </td>
+                        </tr>
 
-                    <tr th:if="${#lists.isEmpty(tarefas)}">
-                        <td colspan="7">
-                            <div class="empty-state">
-                                <div class="empty-icon">📭</div>
-                                <h3>Nenhuma tarefa ainda</h3>
-                                <p>Clique em <strong>+ Nova Tarefa</strong> para começar a organizar seus estudos.</p>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                        <tr th:if="${#lists.isEmpty(tarefas)}">
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <div class="empty-icon">📭</div>
+                                    <h3>Nenhuma tarefa ainda</h3>
+                                    <p>Clique em <strong>+ Nova Tarefa</strong> para começar a organizar seus estudos.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
     </div>

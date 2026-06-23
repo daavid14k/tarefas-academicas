@@ -5,17 +5,85 @@
     <title>Monitoramento de Disciplinas</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background: #f1f5f9; display: flex; }
-        .main-content { margin-left: 260px; padding: 40px; flex: 1; }
-        .card { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: #f1f5f9; 
+            display: flex; 
+        }
+        
+        .main-content { 
+            margin-left: 260px; 
+            padding: 40px; 
+            flex: 1; 
+        }
+        
+        .card { 
+            background: white; 
+            padding: 24px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); 
+        }
         
         /* Barra de Frequência */
-        .progress-container { width: 100%; background: #e2e8f0; height: 10px; border-radius: 5px; margin-top: 8px; overflow: hidden; }
-        .progress-bar { height: 100%; border-radius: 5px; transition: width 0.5s; }
+        .progress-container { 
+            width: 100%; 
+            background: #e2e8f0; 
+            height: 10px; 
+            border-radius: 5px; 
+            margin-top: 8px; 
+            overflow: hidden; 
+        }
         
-        .styled-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        .styled-table th { background: #f8fafc; padding: 12px; text-align: left; border-bottom: 2px solid #e2e8f0; color: #64748b; }
-        .styled-table td { padding: 16px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+        .progress-bar { 
+            height: 100%; 
+            border-radius: 5px; 
+            transition: width 0.5s; 
+        }
+        
+        .styled-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+        }
+        
+        .styled-table th { 
+            background: #f8fafc; 
+            padding: 12px; 
+            text-align: left; 
+            border-bottom: 2px solid #e2e8f0; 
+            color: #64748b; 
+        }
+        
+        .styled-table td { 
+            padding: 16px 12px; 
+            border-bottom: 1px solid #e2e8f0; 
+            vertical-align: middle; 
+        }
+
+        /* ── REGRA DE OURO PARA CELULAR (MOVIDA PARA O FINAL) ── */
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0 !important; /* Remove o espaço lateral que cortava o texto */
+                padding: 15px !important;  /* Margem interna pro conteúdo respirar */
+                padding-top: 30px !important; /* Evita colar na barra de status do topo */
+                padding-bottom: 110px !important; /* Espaço de segurança para a barra inferior fixa */
+            }
+            
+            .card {
+                padding: 16px 12px !important; /* Compacta o card branco no celular */
+            }
+
+            /* Ativa o escudo de rolagem horizontal para a tabela não explodir a tela */
+            .table-responsive { 
+                width: 100% !important; 
+                overflow-x: auto !important; 
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .styled-table {
+                min-width: 550px; /* Garante que as colunas fiquem legíveis ao arrastar o dedo */
+            }
+        }
     </style>
 </head>
 <body>
@@ -27,43 +95,47 @@
             <h2><i class="fa-solid fa-chart-line" style="color: #0284c7;"></i> Painel de Acompanhamento</h2>
             <p style="color: #64748b; margin-bottom: 20px;">Aqui você monitora suas faltas e médias por disciplina.</p>
 
-            <table class="styled-table">
-                <thead>
-                    <tr>
-                        <th>Disciplina</th>
-                        <th>Frequência</th>
-                        <th>Média Mínima</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="d : ${disciplinas}">
-                        <td th:text="${d.nome}" style="font-weight: 600;"></td>
-                        
-                        <td style="width: 250px;">
-                            <div style="font-size: 12px; color: #64748b;">
-                                <span th:text="${d.faltas} + ' de ' + ${d.totalAulas} + ' aulas'"></span>
-                            </div>
-                            <div class="progress-container">
-                                <div class="progress-bar" 
-                                     th:style="'width: ' + (${d.totalAulas} > 0 ? (${d.faltas} * 100 / ${d.totalAulas}) : 0) + '%; background: ' + (${d.faltas} * 100 / ${d.totalAulas} > 75 ? '#ef4444' : '#22c55e')">
+            <!-- Camada de proteção para rolagem lateral adicionada aqui -->
+            <div class="table-responsive">
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>Disciplina</th>
+                            <th>Frequência</th>
+                            <th>Média Mínima</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="d : ${disciplinas}">
+                            <td th:text="${d.nome}" style="font-weight: 600;"></td>
+                            
+                            <td style="width: 250px;">
+                                <div style="font-size: 12px; color: #64748b;">
+                                    <span th:text="${d.faltas} + ' de ' + ${d.totalAulas} + ' aulas'"></span>
                                 </div>
-                            </div>
-                        </td>
+                                <div class="progress-container">
+                                    <div class="progress-bar" 
+                                         th:style="'width: ' + (${d.totalAulas} > 0 ? (${d.faltas} * 100 / ${d.totalAulas}) : 0) + '%; background: ' + (${d.faltas} * 100 / ${d.totalAulas} > 75 ? '#ef4444' : '#22c55e')">
+                                    </div>
+                                </div>
+                            </td>
 
-                        <td th:text="${d.mediaMinima ?: 'N/A'}"></td>
-                        
-                        <td>
-                            <span th:if="${d.faltas} * 100 / ${d.totalAulas} > 75" style="color: #ef4444; font-weight: bold;">
-                                <i class="fa-solid fa-triangle-exclamation"></i> Risco
-                            </span>
-                            <span th:if="${d.faltas} * 100 / ${d.totalAulas} <= 75" style="color: #22c55e; font-weight: bold;">
-                                <i class="fa-solid fa-check-circle"></i> OK
-                            </span>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                            <td th:text="${d.mediaMinima ?: 'N/A'}"></td>
+                            
+                            <td>
+                                <span th:if="${d.faltas} * 100 / ${d.totalAulas} > 75" style="color: #ef4444; font-weight: bold;">
+                                    <i class="fa-solid fa-triangle-exclamation"></i> Risco
+                                </span>
+                                <span th:if="${d.faltas} * 100 / ${d.totalAulas} <= 75" style="color: #22c55e; font-weight: bold;">
+                                    <i class="fa-solid fa-check-circle"></i> OK
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
         </div>
     </div>
 </body>
